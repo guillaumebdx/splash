@@ -2,7 +2,23 @@
 const $ = (id) => document.getElementById(id);
 const borne = (v) => Math.max(-1, Math.min(1, v));
 
+// Pas de zoom : ni double appui, ni pincement (l'iPhone ignore souvent les réglages de la page)
+function bloquerZoom() {
+  const o = { passive: false }, bouton = (ev) => ev.target.closest?.('button');
+  let dernier = 0;
+  const stop = (ev) => { if (ev.cancelable) ev.preventDefault(); };
+  document.addEventListener('touchstart', (ev) => { if (ev.touches.length > 1 || !bouton(ev)) stop(ev); }, o);
+  document.addEventListener('touchmove', stop, o);
+  document.addEventListener('touchend', (ev) => {
+    const b = bouton(ev), rapide = ev.timeStamp - dernier < 400; dernier = ev.timeStamp;
+    if (!b) stop(ev);
+    else if (rapide && ev.cancelable) { ev.preventDefault(); b.click(); } // deuxième appui rapide : on garde le clic, pas le zoom
+  }, o);
+  for (const n of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) document.addEventListener(n, stop, o);
+}
+
 export function creerControles({ surRole, surPause }) {
+  bloquerZoom();
   const e = { tourner: 0, frein: false, tir: false, viseeX: 0, viseeY: 0 };
   const touches = new Set(); let tact = 0, freinT = false, tirT = false, jx = 0, jy = 0;
 

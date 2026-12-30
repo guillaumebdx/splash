@@ -7,6 +7,8 @@ description: Teste Splash Drive dans le navigateur au format téléphone (captur
 3. Faire des captures du menu, du pilote, du tireur, et les **regarder** : rien de caché, coupé ou illisible.
 4. Si les règles, la conduite ou le tir ont changé : `browser_run_code_unsafe` avec `filename: .claude/skills/tester-le-jeu/robots.js`. Les captures vont dans `.playwright-mcp/`.
 
+5. Si les commandes tactiles ou les boutons ont changé : même chose avec `zoom.js`. Le zoom doit toujours rester à 1.
+
 Résultats attendus des robots :
 - `equipe` (alterne guidon et tir) : gagne partout, avec quelques ralentis.
 - `tireur` seul : perd toujours, bloqué au premier blocage. `rien` : perd toujours.

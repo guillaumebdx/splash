@@ -1,5 +1,5 @@
 :root { --rose: #ff2f7d; --cyan: #25e6ff; --jaune: #ffd84d; --nuit: #1d0f33; }
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+* { box-sizing: border-box; touch-action: none; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; margin: 0; overflow: hidden; background: var(--nuit); color: #fff; font-family: "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
 canvas, #zone, #mots, #degats { position: fixed; inset: 0; width: 100%; height: 100%; }
 #mots, #degats, #viseur, #guide, #astuce { pointer-events: none; }
