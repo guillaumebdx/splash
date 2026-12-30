@@ -1,7 +1,7 @@
 // Un niveau = une ambiance + des réglages de difficulté.
 export const NIVEAUX = [
   {
-    nom: 'Coucher de soleil', longueur: 1900, objectif: 30, vitesse: 27, voitures: 0.6,
+    nom: 'Coucher de soleil', longueur: 1900, objectif: 32, temps: 125, vitesse: 27, voitures: 0.6,
     ambiance: {
       zenith: '#2b3f8f', milieu: '#c25a94', horizon: '#ff9a4d', soleil: '#ffd08a', nuage: '#ff8f7a', ombreNuage: '#7a4a8c',
       hauteurSoleil: 0.085, tailleSoleil: 0.05, eclatSoleil: 9, etoiles: 0,
@@ -10,7 +10,7 @@ export const NIVEAUX = [
     },
   },
   {
-    nom: 'Crépuscule', longueur: 2200, objectif: 45, vitesse: 30, voitures: 0.8,
+    nom: 'Crépuscule', longueur: 2200, objectif: 40, temps: 135, vitesse: 30, voitures: 0.8,
     ambiance: {
       zenith: '#141a55', milieu: '#6b2f8f', horizon: '#ff5f86', soleil: '#ff8a70', nuage: '#e0568f', ombreNuage: '#3a2a70',
       hauteurSoleil: 0.035, tailleSoleil: 0.06, eclatSoleil: 6, etoiles: 0.5,
@@ -19,7 +19,7 @@ export const NIVEAUX = [
     },
   },
   {
-    nom: 'Nuit néon', longueur: 2500, objectif: 60, vitesse: 33, voitures: 1,
+    nom: 'Nuit néon', longueur: 2500, objectif: 50, temps: 140, vitesse: 33, voitures: 1,
     ambiance: {
       zenith: '#050822', milieu: '#141a4d', horizon: '#4a2c80', soleil: '#cfe0ff', nuage: '#46509a', ombreNuage: '#0d1236',
       hauteurSoleil: 0.2, tailleSoleil: 0.032, eclatSoleil: 4, etoiles: 1,

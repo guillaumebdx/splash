@@ -4,7 +4,7 @@
 Deux ados à moto foncent le long de la mer au coucher du soleil : l'un conduit, l'autre repeint tout le monde au pistolet à peinture.
 
 ## Joueurs et support
-- Collégiens et lycéens. Téléphone d'abord, tenu **verticalement**, dans le navigateur. Le clavier marche aussi.
+- Collégiens et lycéens. Téléphone d'abord, tenu **en paysage**, dans le navigateur. Le clavier marche aussi.
 
 ## Style
 - 3D « low poly » soignée, ville balnéaire façon Miami : hôtels art déco, néons, palmiers, mer, route qui brille.
@@ -21,7 +21,10 @@ Deux ados à moto foncent le long de la mer au coucher du soleil : l'un conduit,
 | Rôle pilote | Le tireur tire seul, mais moins bien |
 | Cibles | Passants et animaux, sur les trottoirs |
 | Touché | Effet comique : couvert de peinture, il saute, tourne et danse. Jamais de sang ni de blessure |
-| But | Des niveaux : repeindre 30, 45 puis 60 cibles avant l’arrivée. Conduire seul ne suffit pas, il faut passer au tir |
+| But | Repeindre 32, 40 puis 50 cibles avant la fin du chrono et avant l'arrivée |
+| Pourquoi reprendre le guidon | 1. Des blocages (bouchon, travaux avec tremplin, camion renversé) où le pilote auto s'arrête. 2. Un réservoir de peinture que seul le pilote remplit, avec des bidons. 3. Le chrono, qui punit l'attente |
+| Ralentis | De temps en temps, la caméra suit la bille jusqu'à la cible (environ 2 s). À chaque accident, courte cinématique (1,4 s, 1,9 s si la moto est détruite) |
+| Musique | Composée en direct : nouveau morceau à chaque partie, un style par niveau |
 
 ## Niveaux de la version 1
 1. Coucher de soleil · 2. Crépuscule · 3. Nuit néon. La circulation et l'objectif augmentent.

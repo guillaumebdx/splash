@@ -18,15 +18,16 @@
     <div id="degats"></div>
 
     <header id="hud">
-      <div class="ligne">
+      <div class="col">
         <div class="jauge" aria-label="État de la moto"><span>MOTO</span><b><i id="vie"></i></b></div>
+        <div class="jauge eau" aria-label="Peinture restante"><span>PEINTURE</span><b><i id="peinture"></i></b></div>
+      </div>
+      <div class="centre"><strong id="chrono">2:00</strong><div class="trajet"><i id="trajet"></i></div></div>
+      <div class="col droite">
+        <div class="score"><strong id="score">0</strong><small id="combo"></small></div>
+        <div class="cibles"><strong id="touches">0</strong><small id="objectif">/ 32</small></div>
         <button id="pause" aria-label="Pause">II</button>
       </div>
-      <div class="ligne">
-        <div class="cibles"><strong id="touches">0</strong><small id="objectif">/ 30</small></div>
-        <div class="score"><strong id="score">0</strong><small id="combo"></small></div>
-      </div>
-      <div class="trajet"><i id="trajet"></i></div>
     </header>
 
     <div id="astuce"></div>
@@ -38,9 +39,11 @@
 
     <main id="menu" class="panneau">
       <h1><span>Splash</span><span>Drive</span></h1>
-      <div id="niveaux"></div>
-      <button id="jouer" class="principal">Jouer</button>
-      <button id="son" class="discret">Son : activé</button>
+      <div class="choix">
+        <div id="niveaux"></div>
+        <button id="jouer" class="principal">Jouer</button>
+        <button id="son" class="discret">Son : activé</button>
+      </div>
     </main>
     <section id="fin" class="panneau">
       <h2 id="fin-titre"></h2>
@@ -49,6 +52,7 @@
       <button id="suite" class="principal"></button>
       <button id="retour" class="discret">Menu</button>
     </section>
+    <div id="tourner"><svg viewBox="0 0 64 64"><rect x="20" y="8" width="24" height="44" rx="5"/><path d="M8 40c2 10 10 16 20 16l-5-5m5 5-5 5"/></svg><p>Tourne ton téléphone</p></div>
     <p id="chargement">On gonfle les pneus…</p>
     <script type="module" src="/src/main.js"></script>
   </body>

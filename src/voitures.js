@@ -18,7 +18,7 @@ export function creerVoitures(scene) {
     verre: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.05, metalness: 0.9, envMapIntensity: 1.5 }),
     mat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }),
     lum: new THREE.MeshBasicMaterial({ vertexColors: true }),
-    halo: new THREE.MeshBasicMaterial({ vertexColors: true, map: textureHalo(), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide }),
+    halo: new THREE.MeshBasicMaterial({ vertexColors: true, map: textureHalo(), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, forceSinglePass: true }),
   };
   const liste = MODELES.map(([type, c, taxi]) => {
     const T = TYPES[type], p = {}, g = new THREE.Group();
@@ -40,9 +40,9 @@ export function creerVoitures(scene) {
     }
     if (taxi) { p.lum.boite(0, 1.53, 0.35, 0.6, 0.18, 0.22, 0xfff0b0, 2); for (let i = 0; i < 14; i++) for (const s of [-1, 1]) p.mat.boite(s * 0.935, 0.62 + (i % 2) * 0.09, -1.2 + i * 0.18, 0.01, 0.09, 0.18, 0x18161c); }
     for (const [z, s] of [[-1.38, 1], [1.38, 1], [-1.38, -1], [1.38, -1]]) {
-      p.mat.add(new THREE.CylinderGeometry(0.4, 0.4, 0.1, 20).rotateZ(Math.PI / 2).translate(s * 0.9, 0.36, z), 0x0e0c12);
-      p.mat.add(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 20).rotateZ(Math.PI / 2).translate(s * 0.86, 0.34, z), 0x1c1a20);
-      p.verre.add(new THREE.CylinderGeometry(0.2, 0.2, 0.26, 10).rotateZ(Math.PI / 2).translate(s * 0.865, 0.34, z), 0xe0dce8);
+      p.mat.add(new THREE.CylinderGeometry(0.4, 0.4, 0.1, 40).rotateZ(Math.PI / 2).translate(s * 0.9, 0.36, z), 0x0e0c12);
+      p.mat.add(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 40).rotateZ(Math.PI / 2).translate(s * 0.86, 0.34, z), 0x1c1a20);
+      p.verre.add(new THREE.CylinderGeometry(0.2, 0.2, 0.26, 28).rotateZ(Math.PI / 2).translate(s * 0.865, 0.34, z), 0xe0dce8);
     }
     const zb = type === 'cabriolet' ? 2.52 : 2.25;
     p.verre.boite(0, 0.42, zb, 1.7, 0.1, 0.1, 0xe8e4ee); p.verre.boite(0, 0.42, -zb, 1.7, 0.1, 0.1, 0xe8e4ee);
@@ -63,9 +63,9 @@ export function creerVoitures(scene) {
 
   let prochain = 0;
   return {
-    liste,
+    M, liste,
     vider(dist) { for (const v of liste) { v.actif = false; v.g.visible = false; } prochain = dist + 70; },
-    maj(dt, dist, densite) {
+    maj(dt, dist, densite, bloc = null) {
       if (dist + 260 > prochain) {
         const libres = liste.filter((v) => !v.actif);
         prochain = Math.max(prochain, dist + 220) + (24 + Math.random() * 34) / densite;
@@ -73,8 +73,10 @@ export function creerVoitures(scene) {
           const v = libres[Math.floor(Math.random() * libres.length)];
           const voie = Math.floor(Math.random() * 4), face = voie < 2;
           const s = dist + 240 + Math.random() * 20;
-          if (!liste.some((o) => o.actif && Math.abs(o.x - VOIES[voie]) < 1 && Math.abs(o.s - s) < 16)) {
-            Object.assign(v, { actif: true, x: VOIES[voie], s, v: face ? -13 : 12 + voie * 0.8, choc: 0, frole: false });
+          // personne n'arrive en face à travers un blocage
+          const libre = !bloc || (face ? s < bloc.s - 5 || dist > bloc.s + bloc.longueur : s < bloc.s - 60 || s > bloc.s + bloc.longueur + 25);
+          if (libre && !liste.some((o) => o.actif && Math.abs(o.x - VOIES[voie]) < 1 && Math.abs(o.s - s) < 16)) {
+            Object.assign(v, { actif: true, x: VOIES[voie], s, v: face ? -13 : 12 + voie * 0.8, choc: 0, lacet: 0, frole: false });
             v.g.rotation.set(0, face ? Math.PI : 0, 0); v.g.visible = true;
           }
         }
@@ -84,9 +86,13 @@ export function creerVoitures(scene) {
         // ne pas rentrer dans la voiture de devant
         const dir = Math.sign(v.v) || 1;
         const devant = liste.some((o) => o !== v && o.actif && Math.abs(o.x - v.x) < 1 && (o.s - v.s) * dir > 0 && (o.s - v.s) * dir < 8);
-        v.s += v.v * dt * (devant ? 0.6 : 1);
-        if (v.choc > 0) { v.choc -= dt; v.g.rotation.z = Math.sin(v.choc * 22) * 0.06 * v.choc; }
+        // devant un blocage, les autres se garent sur le côté
+        const gare = bloc && v.v > 0 && v.s > bloc.s - 75 && v.s < bloc.s;
+        if (gare) { v.x += (7.1 - v.x) * Math.min(1, dt * 1.6); v.v = Math.max(0.01, v.v - dt * 7); }
+        v.s += v.v * dt * (devant && !gare ? 0.6 : 1);
+        if (v.choc > 0) { v.choc -= dt; v.g.rotation.z = Math.sin(v.choc * 22) * 0.1 * v.choc; v.lacet += (v.cote || 1) * dt * 1.5 * v.choc; v.x += (v.cote || 1) * dt * 2.2 * v.choc; v.g.rotation.y = (v.v < 0 ? Math.PI : 0) - v.lacet; }
         v.g.position.set(v.x, 0, dist - v.s);
+        const ombre = v.s - dist < 45; if (v.ombre !== ombre) { v.ombre = ombre; for (const m of v.g.children) if (m.receiveShadow) m.castShadow = ombre; }
         if (v.s < dist - 14 || v.s > dist + 330) { v.actif = false; v.g.visible = false; }
       }
     },

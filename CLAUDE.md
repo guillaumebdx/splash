@@ -1,7 +1,7 @@
 # Notre jeu vidéo
 
 Jeu 3D dans le navigateur, créé en famille avec des enfants. Vite + Three.js, JavaScript simple.
-Le jeu : **Splash Drive** (titre provisoire), deux ados à moto au bord de la mer, un qui conduit, un qui tire de la peinture. Pensé pour le téléphone tenu verticalement. Tout est décrit dans `docs/PRD.md` : le lire avant d'ajouter une fonction, et le tenir à jour.
+Le jeu : **Splash Drive** (titre provisoire), deux ados à moto au bord de la mer, un qui conduit, un qui tire de la peinture. Pensé pour le téléphone tenu en paysage. Tout est décrit dans `docs/PRD.md` : le lire avant d'ajouter une fonction, et le tenir à jour.
 Public : collégiens et lycéens. Humour oui, sang et blessures non.
 
 ## Règles
@@ -23,9 +23,11 @@ Dans PowerShell, utiliser `npm.cmd` et `npx.cmd` si `npm` est bloqué.
 
 - `src/main.js` : boucle du jeu, règles, tir, caméra, qualité automatique
 - `src/niveaux.js` : ambiances et difficulté ; `src/monde/` : ciel, mer, ville, virages
+- `src/obstacles.js` : blocages et bidons (tester avec `jeu.obstacles.placer('bouchon' | 'travaux' | 'camion', jeu.j.dist + 45)`)
+- Cinématiques : `lancerCine` et `majCine` dans `src/main.js` (elles changent la vitesse du temps)
 - `src/moto.js`, `src/voitures.js`, `src/passants.js`, `src/effets.js`, `src/audio.js`, `src/controles.js`
 - Le joueur reste en z = 0, c'est le monde qui avance. La route est droite dans le code et pliée à l'affichage par `src/monde/courbure.js`
-- Fusionner les formes avec `Pate` (`src/monde/geo.js`) pour rester fluide sur téléphone
+- Fusionner les formes avec `Pate` (`src/monde/geo.js`) pour rester fluide sur téléphone. Un matériau transparent `DoubleSide` doit avoir `forceSinglePass: true`
 - `public/` : fichiers ajoutés plus tard (rien pour l'instant, tout est dessiné en code)
 - `window.jeu` : accès pour les tests, en développement seulement
 - Clavier : utiliser `event.code` (`KeyW` = touche Z sur un clavier français)

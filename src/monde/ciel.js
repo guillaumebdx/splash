@@ -71,7 +71,8 @@ export function creerCiel(renderer, scene) {
     vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: `varying vec3 vD; ${ECHANTILLON} void main(){ gl_FragColor = vec4(ciel(normalize(vD)), 1.); }`,
   }));
-  dome.renderOrder = -10; dome.frustumCulled = false;
+  dome.renderOrder = 1; // après le reste : on ne peint que le ciel visible
+  dome.frustumCulled = false;
   scene.add(dome);
 
   // Mer : vrai reflet du ciel, déformé par les vagues
@@ -103,7 +104,7 @@ export function creerCiel(renderer, scene) {
         }`,
     }),
   );
-  mer.frustumCulled = false;
+  mer.frustumCulled = false; mer.renderOrder = 0.5;
   scene.add(mer);
 
   // Skyline lointaine et voiliers

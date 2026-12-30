@@ -57,6 +57,37 @@ export class Pate {
     const g = new THREE.ExtrudeGeometry(s, { depth: e, bevelEnabled: biseau > 0, bevelSize: biseau, bevelThickness: biseau, bevelSegments: 3, steps: 1 });
     return this.add(g.translate(0, 0, -e / 2).rotateY(Math.PI / 2).translate(x, 0, 0), couleur);
   }
+  // Forme lisse et organique : une suite de sections [x, y, z, demi-largeur, demi-hauteur]
+  loft(secs, couleur = 0xffffff, { n = 20, m = 7, carre = 2, plis = 0, bout = 0.6, uv = 1 } = {}) {
+    const V = THREE.Vector3, axe = new THREE.CatmullRomCurve3(secs.map((s) => new V(s[0], s[1], s[2])), false, 'centripetal');
+    const ray = new THREE.CatmullRomCurve3(secs.map((s, i) => new V(s[3], s[4] ?? s[3], i * 1e-3)), false, 'catmullrom', 0.5);
+    const N = (secs.length - 1) * m, anneaux = [];
+    let droite = null;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, c = axe.getPoint(t), T = axe.getTangent(t).normalize(), r = ray.getPoint(t);
+      droite ??= Math.abs(T.x) > 0.85 ? new V(0, 0, 1) : new V(1, 0, 0);
+      droite = droite.clone().addScaledVector(T, -droite.dot(T)).normalize();
+      anneaux.push({ c, T, d: droite, h: new V().crossVectors(T, droite), a: Math.max(0.002, r.x), b: Math.max(0.002, r.y), t });
+    }
+    const arrondi = (o, sens) => [0.35, 0.7, 0.92, 1].map((q) => ({ ...o, c: o.c.clone().addScaledVector(o.T, sens * q * Math.min(o.a, o.b) * bout), a: o.a * Math.sqrt(1.0001 - q * q), b: o.b * Math.sqrt(1.0001 - q * q) }));
+    const tout = [...arrondi(anneaux[0], -1).reverse(), ...anneaux, ...arrondi(anneaux[N], 1)];
+    const pos = [], uvs = [], ind = [], P = new V();
+    tout.forEach((o, i) => {
+      for (let k = 0; k <= n; k++) {
+        const w = (k / n) * Math.PI * 2, C = Math.cos(w), S = Math.sin(w), e = 2 / carre;
+        const f = 1 + plis * (Math.sin(o.t * 34 + Math.sin(w * 2) * 1.8) * 0.6 + Math.sin(o.t * 19 + w * 3) * 0.4);
+        P.copy(o.c).addScaledVector(o.d, Math.sign(C) * Math.abs(C) ** e * o.a * f).addScaledVector(o.h, Math.sign(S) * Math.abs(S) ** e * o.b * f);
+        pos.push(P.x, P.y, P.z); uvs.push((k / n) * uv, o.t * uv);
+        if (i && k < n) { const a = (i - 1) * (n + 1) + k, b = i * (n + 1) + k; ind.push(a, a + 1, b, b, a + 1, b + 1); }
+      }
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    g.setIndex(ind); g.computeVertexNormals();
+    const nn = g.attributes.normal; // efface la couture
+    for (let i = 0; i < tout.length; i++) { const a = i * (n + 1), b = a + n; P.set(nn.getX(a) + nn.getX(b), nn.getY(a) + nn.getY(b), nn.getZ(a) + nn.getZ(b)).normalize(); nn.setXYZ(a, P.x, P.y, P.z); nn.setXYZ(b, P.x, P.y, P.z); }
+    return this.add(g, couleur);
+  }
   quad(l, h, x, y, z, ry, couleur, force) {
     return this.add(new THREE.PlaneGeometry(l, h).rotateY(ry).translate(x, y, z), couleur, force);
   }

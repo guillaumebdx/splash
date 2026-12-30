@@ -265,7 +265,7 @@ export function creerVille(scene, anisotropie) {
   for (const t of Object.values(T)) t.anisotropy = anisotropie;
   const std = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, ...o });
   const lum = (o = {}) => new THREE.MeshBasicMaterial({ vertexColors: true, ...o });
-  const add = { blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false };
+  const add = { forceSinglePass: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false };
   const M = {
     route: std({ map: T.route, roughnessMap: T.rugo, roughness: 1, envMapIntensity: 0.9 }),
     dalles: std({ map: T.dalles, roughness: 0.75 }),
@@ -323,6 +323,7 @@ export function creerVille(scene, anisotropie) {
       const eclaire = ['mat', 'feuille', 'route', 'dalles', 'verre'].includes(k);
       const m = b[k].mesh(M[k], eclaire);
       if (k === 'route' || k === 'dalles' || k === 'verre') m.castShadow = false;
+      m.userData.projette = m.castShadow;
       if (k === 'halo') m.renderOrder = 2;
       if (k === 'mat') { // ombre douce au pied des choses
         const p = m.geometry.attributes.position, c = m.geometry.attributes.color;
@@ -338,11 +339,15 @@ export function creerVille(scene, anisotropie) {
   }
   return {
     appliquer(a) { M.fen.color.setScalar(a.fenetres); M.lampe.color.setScalar(a.lampes); M.halo.color.setScalar(a.lampes); },
-    maj(dist) {
+    maj(dist, toutVoir = false) {
       const base = Math.floor(dist / L) - 1;
       for (let k = 0; k < NB; k++) {
         const n = base + k;
-        morceaux[((n % NB) + NB) % NB].position.z = dist - n * L;
+        const m = morceaux[((n % NB) + NB) % NB], z = dist - n * L; m.position.z = z;
+        // on ne dessine ni ce qui est derrière nous, ni ce qui se perd dans la brume, ni les ombres lointaines
+        m.visible = (toutVoir || z - L < 7) && z > -330;
+        const ombre = z > -50 && z - L < 12;
+        if (m.userData.ombre !== ombre) { m.userData.ombre = ombre; for (const o of m.children) if (o.userData.projette) o.castShadow = ombre; }
       }
     },
   };
