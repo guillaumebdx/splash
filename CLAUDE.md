@@ -1,7 +1,8 @@
 # Notre jeu vidéo
 
 Jeu 3D dans le navigateur, créé en famille avec des enfants. Vite + Three.js, JavaScript simple.
-Le thème n'est pas encore choisi : ne pas l'inventer, attendre que l'utilisateur le donne.
+Le jeu : **Splash Drive** (titre provisoire), deux ados à moto au bord de la mer, un qui conduit, un qui tire de la peinture. Pensé pour le téléphone tenu verticalement. Tout est décrit dans `docs/PRD.md` : le lire avant d'ajouter une fonction, et le tenir à jour.
+Public : collégiens et lycéens. Humour oui, sang et blessures non.
 
 ## Règles
 
@@ -20,7 +21,12 @@ Dans PowerShell, utiliser `npm.cmd` et `npx.cmd` si `npm` est bloqué.
 
 ## Repères
 
-- `src/main.js` : le jeu
-- `public/` : modèles, images et sons (dossier à créer au premier asset)
-- `window.jeu` : accès aux objets du jeu pour les tests, en développement seulement
+- `src/main.js` : boucle du jeu, règles, tir, caméra, qualité automatique
+- `src/niveaux.js` : ambiances et difficulté ; `src/monde/` : ciel, mer, ville, virages
+- `src/moto.js`, `src/voitures.js`, `src/passants.js`, `src/effets.js`, `src/audio.js`, `src/controles.js`
+- Le joueur reste en z = 0, c'est le monde qui avance. La route est droite dans le code et pliée à l'affichage par `src/monde/courbure.js`
+- Fusionner les formes avec `Pate` (`src/monde/geo.js`) pour rester fluide sur téléphone
+- `public/` : fichiers ajoutés plus tard (rien pour l'instant, tout est dessiné en code)
+- `window.jeu` : accès pour les tests, en développement seulement
 - Clavier : utiliser `event.code` (`KeyW` = touche Z sur un clavier français)
+- `.claude/skills/` : recettes pour tester, ajouter un niveau, une cible, une tête ou un asset
